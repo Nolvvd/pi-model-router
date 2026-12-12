@@ -1,0 +1,8 @@
+{
+  "name": "copperline-router",
+  "version": "1.1.0",
+  "description": "Cache-aware model router for the Pi coding agent (TRP2 Week 1)",
+  "license": "MIT",
+  "keywords": ["pi-package"],
+  "pi": { "extensions": ["./src/index.ts"] }
+}

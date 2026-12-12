@@ -1,0 +1,6 @@
+$ scripts/test_switch_next_call.sh   (run 2026-12-12 ~08:20 UTC, Pi 1.8.0, local, not in Harbor)
+NOTE (added later on 12 Dec): this first version of the test only checked that Pi recorded the routed model. It did not check that the call succeeded. Call 2 in fact ended with error 400 "missing a thought_signature"; see switch_next_call_*_signature-fix.txt.
+0 routed: google/gemini-3.8-flash | Pi recorded: google/gemini-3.8-flash | rule: stay
+1 routed: google/gemini-3.8-flash | Pi recorded: google/gemini-3.8-flash | rule: stay
+2 routed: google/gemini-3.1-flash-lite | Pi recorded: google/gemini-3.1-flash-lite | rule: test_forced_switch
+PASS: switch took effect at the same call it was decided for

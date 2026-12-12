@@ -1,0 +1,22 @@
+{
+  "task_id": "unknown",
+  "mode": "off",
+  "engine": "rules",
+  "calls": 71,
+  "switches": 0,
+  "reference_cost_usd": 0.302666,
+  "actual_spend_usd": 0,
+  "cache_hit_rate": 0.9354,
+  "estimated_cost_if_pinned_to_A_usd": 0.690333,
+  "estimate_note": "ESTIMATE: same token counts repriced at A's prices; a real A run would take a different path",
+  "model_mix": {
+    "google/gemini-3.5-flash-lite": {
+      "calls": 71,
+      "input": 321683,
+      "output": 26533,
+      "cacheRead": 4660956,
+      "cacheWrite": 0,
+      "usd": 0.30266608000000006
+    }
+  }
+}

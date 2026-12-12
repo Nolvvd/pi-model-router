@@ -1,0 +1,2 @@
+harbor trial: pyinfra-dev__pyinfra-1679_interf__ubPT9mr
+job: 2026-12-12__09-43-35

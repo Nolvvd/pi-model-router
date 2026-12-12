@@ -1,0 +1,1 @@
+{"ts":"2026-12-12T08:35:15.768Z","task_id":"unknown","mode":"auto","call_index":0,"model":"google/gemini-3.5-flash-lite","thinking":"medium","usage":{"input":1951,"output":203,"cacheRead":0,"cacheWrite":0},"provider_cost_usd":0.0010928,"reference_usd":0.001093,"latency_ms":1236,"stop_reason":"toolUse"}

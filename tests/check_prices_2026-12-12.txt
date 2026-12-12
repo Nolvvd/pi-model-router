@@ -1,0 +1,5 @@
+google/gemini-3.1-flash-lite: MATCH  catalog={'input': 0.25, 'output': 1.5, 'cacheRead': 0.025, 'cacheWrite': 0}
+google/gemini-3.8-flash: MATCH  catalog={'input': 0.75, 'output': 3.75, 'cacheRead': 0.075, 'cacheWrite': 0}
+openrouter/nvidia/nemotron-3-ultra-550b-a55b:free: MATCH  catalog={'input': 0.5, 'output': 2.15, 'cacheRead': 0.1, 'cacheWrite': 0}
+google/gemini-3.5-flash-lite: MATCH  catalog={'input': 0.3, 'output': 2.5, 'cacheRead': 0.03, 'cacheWrite': 0}
+all match

@@ -1,0 +1,15 @@
+$ ROUTER_SIGNATURE_FIX=0 scripts/test_switch_next_call.sh   (12 Dec ~09:55 UTC, Pi 1.8.0, local; fix switched off)
+0 routed: google/gemini-3.5-flash-lite | Pi recorded: google/gemini-3.5-flash-lite | rule: stay | stop: toolUse
+1 routed: google/gemini-3.5-flash-lite | Pi recorded: google/gemini-3.5-flash-lite | rule: stay | stop: toolUse
+2 routed: google/gemini-3.1-flash-lite | Pi recorded: google/gemini-3.1-flash-lite | rule: test_forced_switch | stop: error {"error":{"message":"{\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"Function ca
+signature placeholders added: 0
+FAIL
+
+$ scripts/test_switch_next_call.sh   (12 Dec ~09:57 UTC, fix on)
+0 routed: google/gemini-3.5-flash-lite | Pi recorded: google/gemini-3.5-flash-lite | rule: stay | stop: toolUse
+1 routed: google/gemini-3.5-flash-lite | Pi recorded: google/gemini-3.5-flash-lite | rule: stay | stop: toolUse
+2 routed: google/gemini-3.1-flash-lite | Pi recorded: google/gemini-3.1-flash-lite | rule: test_forced_switch | stop: toolUse
+3 routed: google/gemini-3.1-flash-lite | Pi recorded: google/gemini-3.1-flash-lite | rule: stay | stop: toolUse
+4 routed: google/gemini-3.1-flash-lite | Pi recorded: google/gemini-3.1-flash-lite | rule: stay | stop: stop
+signature placeholders added: 6
+PASS: switch took effect at the call it was decided for, and the calls after it succeeded

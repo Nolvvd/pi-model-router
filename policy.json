@@ -1,0 +1,114 @@
+{
+  "version": "1.2.0",
+  "updated": "2026-12-12",
+  "models": {
+    "cheap": {
+      "provider": "google",
+      "id": "gemini-3.1-flash-lite",
+      "thinking": "low"
+    },
+    "mid": {
+      "provider": "google",
+      "id": "gemini-3.5-flash-lite",
+      "thinking": "medium"
+    },
+    "strong": {
+      "provider": "google",
+      "id": "gemini-3.8-flash",
+      "thinking": "medium"
+    },
+    "fallback": {
+      "provider": "openrouter",
+      "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "thinking": "medium"
+    }
+  },
+  "tier_order": [
+    "cheap",
+    "mid",
+    "strong"
+  ],
+  "start_tier": "mid",
+  "reference_prices_usd_per_mtok": {
+    "checked": "2026-12-12, Pi 1.8.0 catalog (pi-ai providers/data)",
+    "google/gemini-3.1-flash-lite": {
+      "input": 0.25,
+      "output": 1.5,
+      "cacheRead": 0.025,
+      "cacheWrite": 0
+    },
+    "google/gemini-3.8-flash": {
+      "input": 0.75,
+      "output": 3.75,
+      "cacheRead": 0.075,
+      "cacheWrite": 0
+    },
+    "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
+      "input": 0.5,
+      "output": 2.15,
+      "cacheRead": 0.1,
+      "cacheWrite": 0
+    },
+    "google/gemini-3.5-flash-lite": {
+      "input": 0.3,
+      "output": 2.5,
+      "cacheRead": 0.03,
+      "cacheWrite": 0
+    },
+    "google/gemini-3.5-flash": {
+      "input": 1.5,
+      "output": 9,
+      "cacheRead": 0.15,
+      "cacheWrite": 0,
+      "note": "not in the 1.2.0 pool; kept to price the superseded A runs"
+    }
+  },
+  "cost_ceiling_per_task_usd": 0.5,
+  "latency_target_ms_per_call": 30000,
+  "cache_ttl_seconds": 300,
+  "sensitive_paths": {
+    "patterns": [
+      "payments/",
+      "auth/"
+    ],
+    "min_tier": "strong"
+  },
+  "step_up": {
+    "min_signal_score": 2
+  },
+  "step_down": {
+    "clean_tool_results": 4,
+    "max_payback_calls": 5
+  },
+  "no_switch": {
+    "min_calls_between_switches": 3,
+    "expected_remaining_calls": 8
+  },
+  "provider_fallback": {
+    "on_status": [
+      503,
+      429
+    ],
+    "after_consecutive_failures": 2
+  },
+  "rate_limit_min_interval_ms": {
+    "google/gemini-3.8-flash": 7000,
+    "google/gemini-3.1-flash-lite": 5000,
+    "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": 3500,
+    "google/gemini-3.5-flash-lite": 8000
+  },
+  "subtask": {
+    "tier": "cheap",
+    "max_spec_chars": 6000,
+    "timeout_ms": 600000
+  },
+  "rate_limit_input_tokens_per_minute": {
+    "google/gemini-3.8-flash": 250000,
+    "google/gemini-3.1-flash-lite": 250000,
+    "google/gemini-3.5-flash-lite": 250000
+  },
+  "rate_limit_note": "Free-tier limits seen in our own 429 responses on 12 Dec: 5 requests/min on gemini-4-hydrogen; 250,000 input tokens/min on gemini-3.1-flash-lite. 250,000 assumed for the other Google models. Gemini 4 Hydrogen allows 20 requests/day on the free tier (seen 12 Dec), too few for the runs, so it was removed in policy 1.1.0. Policy 1.2.0 (12 Dec): AI Studio shows 20 requests/day per project for gemini-3.5-flash and gemini-3.8-flash, 500/day for the Flash-Lite models, so mid = gemini-3.5-flash-lite (pinned A), strong = gemini-3.8-flash with at most 2 calls per task (13 left today).",
+  "min_engine_confidence": 0.5,
+  "strong_calls_per_task": 2,
+  "a_tier": "mid"
+}

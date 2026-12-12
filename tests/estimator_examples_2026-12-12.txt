@@ -1,0 +1,21 @@
+mid->cheap warm {
+  stay: '0.00284',
+  switch: '0.00950',
+  targetWarm: '0.00213',
+  payback: 9,
+  pays: false
+}
+mid->cheap cold (400 s idle) {
+  stay: '0.01175',
+  switch: '0.00950',
+  targetWarm: '0.00213',
+  payback: 0,
+  pays: true
+}
+mid->strong warm {
+  stay: '0.00284',
+  switch: '0.02813',
+  targetWarm: '0.00600',
+  payback: null,
+  pays: false
+}
