@@ -2,7 +2,9 @@
 # Requirement 9: does a model change made during an agent run take effect at the next LLM call?
 # Forces the router to switch from mid to cheap at call 2 of one run, then checks the model Pi
 # recorded on each assistant message AND that the switched call succeeded (no error stop).
-# Set ROUTER_SIGNATURE_FIX=0 to see the failure the fix addresses.
+# NOTE (policy 1.3.0): the placeholder-signature fix was removed (it edited the base session). A switch
+# after a tool call is now blocked by rule R8, so this forced switch is expected to fail with 400; the test
+# documents that failure mode. Saved outputs: tests/switch_next_call_2026-12-12_*.txt
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 D=$(mktemp -d); cd "$D"

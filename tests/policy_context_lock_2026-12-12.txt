@@ -1,0 +1,4 @@
+no tool history yet: strong engine_advice
+tool history present: mid context_lock engine_advice:strong@0.8, step_up:failed_commands=3|failing_tests, context_lock:google/gemini-3.5-flash-lite
+sensitive path with tool history: strong sensitive_path_floor
+PASS

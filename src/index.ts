@@ -6,9 +6,10 @@
 //   provider later reports (traces: decisions.jsonl).
 // - /route explains recent decisions, /route-off pins Pi to one model, a receipt is written at
 //   the end of each task.
-// The plugin rewrites the request in one case only: in auto mode, unsigned past Gemini function calls
-// get a placeholder thought signature (see before_provider_request). Otherwise it only waits there
-// to respect free-tier rate limits. The only context it assembles is a sub-task spec.
+// The plugin never rewrites the request (before_provider_request returns undefined); it only
+// waits there to respect free-tier rate limits. Because it never edits the conversation, a model change
+// after the first tool call would break Gemini's thought signatures, so policy rule R8 locks the main
+// session's tier from then on (policy 1.3.0). The only context it assembles is a sub-task spec.
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -33,10 +34,6 @@ const TASK_ID = process.env.ROUTER_TASK_ID ?? "unknown";
 const key = (provider: string, id: string) => `${provider}/${id}`;
 const priceOf = (k: string): Price => policy.reference_prices_usd_per_mtok[k] ?? { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
 const tierKey = (t: string) => key(policy.models[t].provider, policy.models[t].id);
-// Placeholder signature for function calls whose real signature came from another model. Google's
-// Gemini 3 docs listed it for this case; the current docs page no longer shows it, so it is checked by
-// tests/switch_next_call (the switched call must succeed).
-const SKIP_SIGNATURE = "skip_thought_signature_validator";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const write = (file: string, rec: unknown) => appendFileSync(file, JSON.stringify(rec) + "\n");
 
@@ -50,7 +47,7 @@ export default function (pi: ExtensionAPI) {
 	};
 	const engine = engines[engineName] ?? rulesEngine;
 
-	const st: PolicyState & { lastCallAt: number | null; lastModelKey: string | null; cacheReset: boolean; consecutiveFailures: number; switches: number } = {
+	const st: PolicyState & { lastCallAt: number | null; lastModelKey: string | null; cacheReset: boolean; consecutiveFailures: number; switches: number; onFallback?: boolean } = {
 		tier: policy.start_tier, callsSinceSwitch: 99, spentUsd: 0, strongLatenciesMs: [],
 		lastCallAt: null, lastModelKey: null, cacheReset: false, consecutiveFailures: 0, switches: 0,
 	};
@@ -98,10 +95,17 @@ export default function (pi: ExtensionAPI) {
 					const fk = key(policy.models.fallback.provider, policy.models.fallback.id);
 					pending = { ts: new Date().toISOString(), task_id: TASK_ID, level: "call", call_index: callIndex, reason: "retry", engine: null, policy: { version: policy.version, rule: "provider_fallback", considered: [`status=${status}`, `consecutive=${st.consecutiveFailures}`] }, from_model: st.lastModelKey, to_model: fk, tier: st.tier, switched: true, estimates: null, error_seen: err.slice(0, 200) };
 					currentModelKey = fk;
+					st.onFallback = true; // stay there: switching back would hit the same signature problem (R8)
 					return { model: physical("fallback"), thinkingLevel: policy.models.fallback.thinking };
 				}
 			}
 
+			if (st.onFallback) {
+				const fk = key(policy.models.fallback.provider, policy.models.fallback.id);
+				pending = { ts: new Date().toISOString(), task_id: TASK_ID, level: "call", call_index: callIndex, reason: request.reason, engine: null, policy: { version: policy.version, rule: "fallback_sticky", considered: ["context_lock: tool calls already sent to the fallback"] }, from_model: st.lastModelKey, to_model: fk, tier: st.tier, switched: false, estimates: null };
+				currentModelKey = fk;
+				return { model: physical("fallback"), thinkingLevel: policy.models.fallback.thinking };
+			}
 			const features = extractFeatures(request.messages);
 			const advice = await engine.advise({ features, currentTier: st.tier, firstUserText: firstUserText(request.messages), reason: request.reason }, ctx);
 			const now = Date.now();
@@ -161,26 +165,6 @@ export default function (pi: ExtensionAPI) {
 			lastSent.set(k, Date.now());
 		}
 		requestStartedAt = Date.now();
-		// Fix found in the held-out Best runs (12 Dec): after a switch between Gemini models, Pi drops
-		// the previous model's thought signatures from earlier function calls (they belong to another
-		// model), and Gemini 3+ rejects the request with 400 "Function call is missing a
-		// thought_signature". In auto mode only, give each unsigned past function call Google's
-		// placeholder signature so the new model accepts the history. Nothing else in the payload changes.
-		const p = (_event as any)?.payload;
-		if (mode === "auto" && process.env.ROUTER_SIGNATURE_FIX !== "0" && Array.isArray(p?.contents)) {
-			let patched = 0;
-			const contents = p.contents.map((c: any) => {
-				if (c?.role !== "model" || !Array.isArray(c.parts)) return c;
-				return { ...c, parts: c.parts.map((part: any) => {
-					if (part?.functionCall && !part.thoughtSignature) { patched++; return { ...part, thoughtSignature: SKIP_SIGNATURE }; }
-					return part;
-				}) };
-			});
-			if (patched > 0) {
-				write(DECISIONS, { ts: new Date().toISOString(), task_id: TASK_ID, level: "event", event: "signature_placeholder", function_calls_patched: patched, model: currentModelKey });
-				return { ...p, contents };
-			}
-		}
 		return undefined;
 	});
 

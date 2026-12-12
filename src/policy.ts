@@ -63,6 +63,14 @@ export function decide(p: any, s: PolicyState, advice: Advice, f: Features, esti
 		considered.push(`latency_target:p50=${p50}`);
 		tier = "mid"; rule = "latency_target";
 	}
+	// R8 context lock: the router never edits the conversation Pi sends. Once the session holds tool
+	// calls, a model change makes Pi drop the old model's thought signatures and Gemini 3+ rejects the
+	// next call (400, seen in the held-out runs). So after the first tool call the main session keeps
+	// its tier; cheaper work moves to sub-tasks, which start from a fresh context.
+	if (p.main_session_switch === "before_tool_history" && tier !== s.tier && (f.toolHistoryModels?.length ?? 0) > 0) {
+		considered.push(`context_lock:${f.toolHistoryModels.join("|")}`);
+		tier = s.tier; rule = "context_lock";
+	}
 	// R7 floor, applied after everything above: sensitive paths need at least the floor tier.
 	let floorApplied = false;
 	const pats: string[] = p.sensitive_paths.patterns;

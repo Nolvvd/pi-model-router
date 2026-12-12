@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "updated": "2026-12-12",
   "models": {
     "cheap": {
@@ -110,5 +110,6 @@
   "rate_limit_note": "Free-tier limits seen in our own 429 responses on 12 Dec: 5 requests/min on gemini-4-hydrogen; 250,000 input tokens/min on gemini-3.1-flash-lite. 250,000 assumed for the other Google models. Gemini 4 Hydrogen allows 20 requests/day on the free tier (seen 12 Dec), too few for the runs, so it was removed in policy 1.1.0. Policy 1.2.0 (12 Dec): AI Studio shows 20 requests/day per project for gemini-3.5-flash and gemini-3.8-flash, 500/day for the Flash-Lite models, so mid = gemini-3.5-flash-lite (pinned A), strong = gemini-3.8-flash with at most 2 calls per task (13 left today).",
   "min_engine_confidence": 0.5,
   "strong_calls_per_task": 2,
-  "a_tier": "mid"
+  "a_tier": "mid",
+  "main_session_switch": "before_tool_history"
 }

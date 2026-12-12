@@ -11,6 +11,7 @@ export interface Features {
 	turnsWithoutEdit: number; // assistant turns since the last edit/write
 	cleanToolResults: number; // consecutive successful tool results at the end
 	touchedPaths: string[]; // paths named in tool calls (read/edit/write/bash)
+	toolHistoryModels: string[]; // provider/model of every earlier assistant message that made a tool call
 	signalScore: number;
 	signals: string[];
 }
@@ -32,6 +33,7 @@ export function extractFeatures(messages: readonly any[]): Features {
 	const touched = new Set<string>();
 	let turnsWithoutEdit = 0;
 	const toolResults: { ok: boolean; name: string; out: string }[] = [];
+	const toolModels = new Set<string>();
 
 	messages.forEach((m, i) => {
 		if (m.role === "assistant") {
@@ -41,6 +43,7 @@ export function extractFeatures(messages: readonly any[]): Features {
 			let edited = false;
 			for (const b of Array.isArray(m.content) ? m.content : []) {
 				if (b?.type !== "toolCall") continue;
+				if (m.provider && m.model) toolModels.add(`${m.provider}/${m.model}`);
 				const a = b.arguments ?? {};
 				const p = a.path ?? a.file_path ?? a.filePath;
 				if (typeof p === "string") touched.add(p);
@@ -89,6 +92,7 @@ export function extractFeatures(messages: readonly any[]): Features {
 		turnsWithoutEdit,
 		cleanToolResults,
 		touchedPaths: [...touched].slice(0, 200),
+		toolHistoryModels: [...toolModels],
 		signalScore: signals.length,
 		signals,
 	};

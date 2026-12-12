@@ -49,7 +49,7 @@ None of the 163 routing decisions in `runs/` mentions a sensitive path, and the 
 
 ## Failures I did not predict
 
-- **A model switch broke the conversation.** The biggest failure of the week. After 4 of the 6 switches between Gemini models, the next call was rejected (400, missing thought signature), and 3 Best tasks ended after 5 or 6 calls (`runs/Best/*/calls.jsonl`, field `error`). None of my four scenarios covered "the switch itself is rejected". Fixed and tested; see DESIGN.md, "What each switch loses".
+- **A model switch broke the conversation.** The biggest failure of the week. After 4 of the 6 switches between Gemini models, the next call was rejected (400, missing thought signature), and 3 Best tasks ended after 5 or 6 calls (`runs/Best/*/calls.jsonl`, field `error`). None of my four scenarios covered "the switch itself is rejected". Now prevented without editing the conversation: rule R8 keeps the main session's tier after the first tool call (policy 1.3.0, unit-tested, not rerun on held-out tasks); see DESIGN.md, "What each switch loses".
 
 - **The daily quota itself decided the model pool.** I predicted 429s would fail tasks. I did not predict they would force me to drop the strong model from A (see KNOWN_GAPS.md, item 1).
 - **Harbor 0.28.0 ignored the network proxy.** Its HTTP client is built with an explicit transport, which skips `HTTPS_PROXY`. Every Harbor API call failed with a DNS error until I patched two lines (README, "Local patches").

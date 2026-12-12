@@ -4,6 +4,8 @@ A Pi extension that chooses, call by call, which model and reasoning effort hand
 
 Read in this order: [MEMO.md](MEMO.md) (the recommendation) · [RESULTS.md](RESULTS.md) · [POLICY.md](POLICY.md) · [DESIGN.md](DESIGN.md) · [CLAIMS.md](CLAIMS.md) · [KNOWN_GAPS.md](KNOWN_GAPS.md) · [FAILURES.md](FAILURES.md).
 
+**Policy versions.** The held-out runs in `runs/A`, `runs/B` and `runs/Best` ran under policy 1.2.0. The code here is policy 1.3.0: it adds rule R8 (context lock) and removes an interim request patch, so the plugin never edits the conversation Pi sends. 1.3.0 is unit-tested but was not rerun on the held-out tasks (daily quota). See KNOWN_GAPS.md, 8b.
+
 ## Pinned versions
 
 | Component | Version |
@@ -51,14 +53,14 @@ python3 scripts/build_results.py .           # writes RESULTS.md from runs/ only
 | Path | What |
 |---|---|
 | `src/index.ts` | The extension: virtual model `copperline/auto`, `route()`, pacing, traces, receipt, commands, `delegate_subtask` tool |
-| `src/policy.ts`, `policy.json`, `POLICY.md` | The policy: rules R1 to R7 (with R5b), and the readable version |
+| `src/policy.ts`, `policy.json`, `POLICY.md` | The policy: rules R1 to R8 (with R5b), and the readable version |
 | `src/engines.ts` | Two engines behind one interface: `rules` (no LLM) and `llm` |
 | `src/estimator.ts` | Stay and switch cost estimates |
 | `src/signals.ts` | Session features: failed commands, failing tests, repeated edits, turns without progress |
 | `harbor_agent/copperline_pi.py` | Harbor agent that loads the plugin |
 | `scripts/` | Run, export, results and test scripts |
 | `runs/`, `traces/` | Harbor outputs for A, B, Best; Best decision records. `runs/reruns/` and `runs/superseded/` hold labelled extra runs (see their README) |
-| `tests/` | Tests and their dated outputs: switch takes effect at the next call, strong-call budget rule, estimator examples, price check |
+| `tests/` | Tests and their dated outputs: context lock (R8), strong-call budget rule, estimator examples, price check, and the earlier switch tests |
 
 ## Credits and what is ours
 
